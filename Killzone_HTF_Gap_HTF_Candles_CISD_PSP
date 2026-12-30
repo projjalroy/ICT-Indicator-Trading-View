@@ -1781,6 +1781,17 @@ var can_show_daily = is_daily_enabled and timeframe.isintraday
 var can_show_weekly = is_weekly_enabled and not timeframe.isweekly and not timeframe.ismonthly
 var can_show_monthly = is_monthly_enabled and not timeframe.ismonthly
 
+// Timeframe visibility rule: only show levels on the chart timeframe or higher
+int  lvl_chart_sec    = timeframe.in_seconds()
+bool lvl_ok_fx        = timeframe.isintraday
+bool lvl_ok_4h        = lvl_chart_sec <= timeframe.in_seconds('240')
+bool lvl_ok_monday    = lvl_chart_sec <= timeframe.in_seconds('1D')
+bool lvl_ok_daily     = lvl_chart_sec <= timeframe.in_seconds('1D')
+bool lvl_ok_weekly    = lvl_chart_sec <= timeframe.in_seconds('1W')
+bool lvl_ok_monthly   = lvl_chart_sec <= timeframe.in_seconds('1M')
+bool lvl_ok_quarterly = lvl_chart_sec <= timeframe.in_seconds('3M')
+bool lvl_ok_yearly    = lvl_chart_sec <= timeframe.in_seconds('12M')
+
 type Lvl
     bool on
     int t
@@ -1799,42 +1810,42 @@ if barstate.islast
     pricearray := array.new_float(0)
     labelarray := array.new_label(0)
     levels = array.new<Lvl>()
-    levels.push(Lvl.new(en_lvl and is_londonrange_enabled, londontime, flondonhigh, lhtext, LondonColor))
-    levels.push(Lvl.new(en_lvl and is_londonrange_enabled, londontime, flondonlow, lltext, LondonColor))
-    levels.push(Lvl.new(en_lvl and is_londonrange_enabled, londontime, flondonopen, lotext, LondonColor))
-    levels.push(Lvl.new(en_lvl and is_usrange_enabled, ustime, fushigh, ushtext, USColor))
-    levels.push(Lvl.new(en_lvl and is_usrange_enabled, ustime, fuslow, usltext, USColor))
-    levels.push(Lvl.new(en_lvl and is_usrange_enabled, ustime, fusopen, usotext, USColor))
-    levels.push(Lvl.new(en_lvl and is_asiarange_enabled, asiatime, fasiahigh, asiahtext, AsiaColor))
-    levels.push(Lvl.new(en_lvl and is_asiarange_enabled, asiatime, fasialow, asialtext, AsiaColor))
-    levels.push(Lvl.new(en_lvl and is_asiarange_enabled, asiatime, fasiaopen, asiaotext, AsiaColor))
-    levels.push(Lvl.new(en_lvl and is_intra_enabled, intra_time, intra_open, iotext, IntraColor))
-    levels.push(Lvl.new(en_lvl and is_intrarange_enabled, intrah_time, intrah_open, pihtext, IntraColor))
-    levels.push(Lvl.new(en_lvl and is_intrarange_enabled, intral_time, intral_open, piltext, IntraColor))
-    levels.push(Lvl.new(en_lvl and is_intram_enabled, intrah_time, (intral_open + intrah_open) / 2, pimtext, IntraColor))
-    levels.push(Lvl.new(en_lvl and is_monday_enabled, monday_time, monday_high, pmonhtext, MondayColor))
-    levels.push(Lvl.new(en_lvl and is_monday_enabled, monday_time, monday_low, pmonltext, MondayColor))
-    levels.push(Lvl.new(en_lvl and is_monday_mid, monday_time, (monday_high + monday_low) / 2, pmonmtext, MondayColor))
-    levels.push(Lvl.new(en_lvl and is_daily_enabled, daily_time, daily_open, dotext, DailyColor))
-    levels.push(Lvl.new(en_lvl and is_dailyrange_enabled, dailyh_time, dailyh_open, pdhtext, DailyColor))
-    levels.push(Lvl.new(en_lvl and is_dailyrange_enabled, dailyl_time, dailyl_open, pdltext, DailyColor))
-    levels.push(Lvl.new(en_lvl and is_dailym_enabled, dailyh_time, (dailyl_open + dailyh_open) / 2, pdmtext, DailyColor))
-    levels.push(Lvl.new(en_lvl and is_weekly_enabled, weekly_time, weekly_open, wotext, WeeklyColor))
-    levels.push(Lvl.new(en_lvl and is_weeklyrange_enabled, weeklyh_time, weeklyh_open, pwhtext, WeeklyColor))
-    levels.push(Lvl.new(en_lvl and is_weeklyrange_enabled, weeklyl_time, weeklyl_open, pwltext, WeeklyColor))
-    levels.push(Lvl.new(en_lvl and is_weekly_mid, weeklyh_time, (weeklyl_open + weeklyh_open) / 2, pwmtext, WeeklyColor))
-    levels.push(Lvl.new(en_lvl and is_yearlyrange_enabled, yearlyl_time, yearlyl_open, cyltext, YearlyColor))
-    levels.push(Lvl.new(en_lvl and is_yearlyrange_enabled, yearlyh_time, yearlyh_open, cyhtext, YearlyColor))
-    levels.push(Lvl.new(en_lvl and is_yearly_enabled, yearly_time, yearly_open, yotext, YearlyColor))
-    levels.push(Lvl.new(en_lvl and is_yearly_mid, yearlyh_time, (yearlyl_open + yearlyh_open) / 2, cymtext, YearlyColor))
-    levels.push(Lvl.new(en_lvl and is_quarterly_enabled, quarterly_time, quarterly_open, qotext, quarterlyColor))
-    levels.push(Lvl.new(en_lvl and is_quarterlyrange_enabled, quarterlyh_time, quarterlyh_open, pqhtext, quarterlyColor))
-    levels.push(Lvl.new(en_lvl and is_quarterlyrange_enabled, quarterlyl_time, quarterlyl_open, pqltext, quarterlyColor))
-    levels.push(Lvl.new(en_lvl and is_quarterly_mid, quarterlyh_time, (quarterlyl_open + quarterlyh_open) / 2, pqmtext, quarterlyColor))
-    levels.push(Lvl.new(en_lvl and is_monthlyrange_enabled, monthlyl_time, monthlyl_open, pmltext, MonthlyColor))
-    levels.push(Lvl.new(en_lvl and is_monthlyrange_enabled, monthlyl_time, monthlyh_open, pmhtext, MonthlyColor))
-    levels.push(Lvl.new(en_lvl and is_monthly_mid, monthlyh_time, (monthlyl_open + monthlyh_open) / 2, pmmtext, MonthlyColor))
-    levels.push(Lvl.new(en_lvl and is_monthly_enabled, monthly_time, monthly_open, motext, MonthlyColor))
+    levels.push(Lvl.new(en_lvl and is_londonrange_enabled and lvl_ok_fx, londontime, flondonhigh, lhtext, LondonColor))
+    levels.push(Lvl.new(en_lvl and is_londonrange_enabled and lvl_ok_fx, londontime, flondonlow, lltext, LondonColor))
+    levels.push(Lvl.new(en_lvl and is_londonrange_enabled and lvl_ok_fx, londontime, flondonopen, lotext, LondonColor))
+    levels.push(Lvl.new(en_lvl and is_usrange_enabled and lvl_ok_fx, ustime, fushigh, ushtext, USColor))
+    levels.push(Lvl.new(en_lvl and is_usrange_enabled and lvl_ok_fx, ustime, fuslow, usltext, USColor))
+    levels.push(Lvl.new(en_lvl and is_usrange_enabled and lvl_ok_fx, ustime, fusopen, usotext, USColor))
+    levels.push(Lvl.new(en_lvl and is_asiarange_enabled and lvl_ok_fx, asiatime, fasiahigh, asiahtext, AsiaColor))
+    levels.push(Lvl.new(en_lvl and is_asiarange_enabled and lvl_ok_fx, asiatime, fasialow, asialtext, AsiaColor))
+    levels.push(Lvl.new(en_lvl and is_asiarange_enabled and lvl_ok_fx, asiatime, fasiaopen, asiaotext, AsiaColor))
+    levels.push(Lvl.new(en_lvl and is_intra_enabled and lvl_ok_4h, intra_time, intra_open, iotext, IntraColor))
+    levels.push(Lvl.new(en_lvl and is_intrarange_enabled and lvl_ok_4h, intrah_time, intrah_open, pihtext, IntraColor))
+    levels.push(Lvl.new(en_lvl and is_intrarange_enabled and lvl_ok_4h, intral_time, intral_open, piltext, IntraColor))
+    levels.push(Lvl.new(en_lvl and is_intram_enabled and lvl_ok_4h, intrah_time, (intral_open + intrah_open) / 2, pimtext, IntraColor))
+    levels.push(Lvl.new(en_lvl and is_monday_enabled and lvl_ok_monday, monday_time, monday_high, pmonhtext, MondayColor))
+    levels.push(Lvl.new(en_lvl and is_monday_enabled and lvl_ok_monday, monday_time, monday_low, pmonltext, MondayColor))
+    levels.push(Lvl.new(en_lvl and is_monday_mid and lvl_ok_monday, monday_time, (monday_high + monday_low) / 2, pmonmtext, MondayColor))
+    levels.push(Lvl.new(en_lvl and is_daily_enabled and lvl_ok_daily, daily_time, daily_open, dotext, DailyColor))
+    levels.push(Lvl.new(en_lvl and is_dailyrange_enabled and lvl_ok_daily, dailyh_time, dailyh_open, pdhtext, DailyColor))
+    levels.push(Lvl.new(en_lvl and is_dailyrange_enabled and lvl_ok_daily, dailyl_time, dailyl_open, pdltext, DailyColor))
+    levels.push(Lvl.new(en_lvl and is_dailym_enabled and lvl_ok_daily, dailyh_time, (dailyl_open + dailyh_open) / 2, pdmtext, DailyColor))
+    levels.push(Lvl.new(en_lvl and is_weekly_enabled and lvl_ok_weekly, weekly_time, weekly_open, wotext, WeeklyColor))
+    levels.push(Lvl.new(en_lvl and is_weeklyrange_enabled and lvl_ok_weekly, weeklyh_time, weeklyh_open, pwhtext, WeeklyColor))
+    levels.push(Lvl.new(en_lvl and is_weeklyrange_enabled and lvl_ok_weekly, weeklyl_time, weeklyl_open, pwltext, WeeklyColor))
+    levels.push(Lvl.new(en_lvl and is_weekly_mid and lvl_ok_weekly, weeklyh_time, (weeklyl_open + weeklyh_open) / 2, pwmtext, WeeklyColor))
+    levels.push(Lvl.new(en_lvl and is_yearlyrange_enabled and lvl_ok_yearly, yearlyl_time, yearlyl_open, cyltext, YearlyColor))
+    levels.push(Lvl.new(en_lvl and is_yearlyrange_enabled and lvl_ok_yearly, yearlyh_time, yearlyh_open, cyhtext, YearlyColor))
+    levels.push(Lvl.new(en_lvl and is_yearly_enabled and lvl_ok_yearly, yearly_time, yearly_open, yotext, YearlyColor))
+    levels.push(Lvl.new(en_lvl and is_yearly_mid and lvl_ok_yearly, yearlyh_time, (yearlyl_open + yearlyh_open) / 2, cymtext, YearlyColor))
+    levels.push(Lvl.new(en_lvl and is_quarterly_enabled and lvl_ok_quarterly, quarterly_time, quarterly_open, qotext, quarterlyColor))
+    levels.push(Lvl.new(en_lvl and is_quarterlyrange_enabled and lvl_ok_quarterly, quarterlyh_time, quarterlyh_open, pqhtext, quarterlyColor))
+    levels.push(Lvl.new(en_lvl and is_quarterlyrange_enabled and lvl_ok_quarterly, quarterlyl_time, quarterlyl_open, pqltext, quarterlyColor))
+    levels.push(Lvl.new(en_lvl and is_quarterly_mid and lvl_ok_quarterly, quarterlyh_time, (quarterlyl_open + quarterlyh_open) / 2, pqmtext, quarterlyColor))
+    levels.push(Lvl.new(en_lvl and is_monthlyrange_enabled and lvl_ok_monthly, monthlyl_time, monthlyl_open, pmltext, MonthlyColor))
+    levels.push(Lvl.new(en_lvl and is_monthlyrange_enabled and lvl_ok_monthly, monthlyl_time, monthlyh_open, pmhtext, MonthlyColor))
+    levels.push(Lvl.new(en_lvl and is_monthly_mid and lvl_ok_monthly, monthlyh_time, (monthlyl_open + monthlyh_open) / 2, pmmtext, MonthlyColor))
+    levels.push(Lvl.new(en_lvl and is_monthly_enabled and lvl_ok_monthly, monthly_time, monthly_open, motext, MonthlyColor))
 
     limitRight = get_limit_right(DEFAULT_EXTEND_RIGHT)
     for i = 0 to levels.size() - 1
@@ -1857,7 +1868,7 @@ if barstate.islast
 
     // the start of the monthly-open line is drawn from the first week of the month; if the first
     // weekly candle (monday) is the 2nd of the month we fix the start on the previous weekly candle
-    if is_monthly_enabled and timeframe.isweekly and dayofweek(monthly_time) != dayofweek.monday
+    if en_lvl and is_monthly_enabled and lvl_ok_monthly and timeframe.isweekly and dayofweek(monthly_time) != dayofweek.monday
         line.set_x1(lvlLines.get(35), monthly_time - (weekly_time - weekly_time[1]))
 
 //IMBALANCE
